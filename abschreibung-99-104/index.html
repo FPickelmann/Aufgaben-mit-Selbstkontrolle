@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buchung der Abschreibung · BwR-Selbstkontrolle</title>
+<style>:root {
+  font: 16px/1.53 "Avenir Next", system-ui, sans-serif;
+  color: #23342f;
+  background: #f4f4ed;
+  --ink: #18342d;
+  --line: #c9d8d0;
+  --tint: #e9f1e9;
+  --panel: #fffefa;
+  --accent: #28604e;
+  --sand: #f5f1e8;
+  --blue: #154f9c;
+  --soll: #19613d;
+  --haben: #8d3340;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+.mast { background: var(--ink); color: #fff; padding: 15px max(16px, calc((100% - 940px)/2)); font-weight: 720; }
+.mast a { color: inherit; text-decoration: none }
+.mast a:hover { text-decoration: underline }
+main { max-width: 980px; margin: auto; padding: 26px 18px 42px; }
+h1,h2,h3,p { margin: 0 }
+h1,h2,h3 { color: var(--ink); line-height: 1.23 }
+h1 { font-size: clamp(1.7rem,5vw,2.7rem); letter-spacing: -.033em; overflow-wrap: anywhere }
+h2 { font-size: 1.22rem }
+nav { margin-bottom: 15px; }
+nav a { color: var(--accent); font-weight: 720; text-underline-offset: .15em; }
+.eyebrow,.progress { color: var(--accent); font-size: .88rem; font-weight: 750; margin: 0 0 5px }
+.intro { margin: 10px 0 13px; color: #475d54 }
+.small { font-size: .94rem }
+.overview { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,264px),1fr)); gap: 12px; margin-top: 20px; align-items: start; }
+.task-card,.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 17px; padding: clamp(13px,3vw,24px); }
+.panel { margin-top: 17px }
+.panel p + p { margin-top: 8px }
+.panel h2 + p { margin-top: 8px }
+.task-card h2 { display: flex; align-items: center; gap: 9px; font-size: 1.04rem; }
+.badge { display: inline-grid; flex: none; place-items: center; min-width: 38px; min-height: 32px; border-radius: 9px; background: var(--ink); color: #fff; font-size: .91rem }
+.task-card:first-child { grid-column: 1 / -1 }
+.task-card:first-child ul { grid-template-columns: repeat(auto-fit,minmax(min(100%,255px),1fr)) }
+.task-card ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.task-card a { display: flex; justify-content: space-between; align-items: center; gap: 9px; border: 1px solid var(--line); border-radius: 9px; padding: 8px; color: var(--ink); text-decoration: none; min-height: 44px; }
+.task-card a:hover { background: var(--tint) }
+.task-card a span { font-size: .8rem; color: var(--accent); text-align: right }
+.context { background: #fcfdf9 }
+.auftrag { font-weight: 750; background: var(--tint); padding: 11px 13px; margin: 12px 0; border-radius: 9px }
+button,.button { font: inherit; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 10px; min-height: 44px; padding: 9px 13px; font-weight: 700; cursor: pointer; }
+a.button { display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+button:hover,.button:hover { border-color: var(--accent); background: var(--tint); }
+button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+button.primary:hover { background: var(--ink); }
+a:focus-visible,button:focus-visible,summary:focus-visible,label:focus-within { outline: 3px solid #347460; outline-offset: 3px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+details { margin-top: 7px; border: 1px solid var(--line); border-radius: 9px; }
+summary { cursor: pointer; font-weight: 750; padding: 10px 13px }
+details[open] summary { background: var(--tint); border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; }
+details p { padding: 11px 13px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width:0 }
+.choices { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr)); }
+.choice { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: var(--sand); padding: 9px 12px; cursor: pointer; min-height: 44px; }
+.choice:has(input:checked) { background: #1d4055; color: #fff; }
+.choice input { margin: 0; width:17px; height:17px; accent-color: #3b786f; flex: none; }
+.feedback { color: #713e20; margin-top: 9px; font-weight: 650; }
+.feedback:empty { display: none; }
+.correct { color: var(--soll); font-weight: 700; }
+.table-wrap { overflow: auto; margin: 12px 0; }
+.anlagenkarte { width: 100%; border-collapse: collapse; min-width: 435px; font-size: .88rem; }
+caption { text-align: left; font-weight: 750; color: var(--ink); margin-bottom: 5px; }
+th,td { border: 1px solid var(--line); padding: 5px 8px; }
+th { background: var(--tint); text-align: left; }
+td:nth-child(n+3) { text-align: right; white-space: nowrap; }
+.solution h2,.solution p,.solution dd,.solution-value,.solution .rechenweg { color: var(--blue); }
+.solution .rechenweg { margin: 9px 0; padding-left: 1.5em; }
+.solution-value { font-weight: 740; }
+.konten { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 10px; margin-top: 11px; }
+.t-konto { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.t-kopf { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; background: var(--tint); padding: 7px 8px; border-bottom: 2px solid #75988b; font-size: .9rem; font-weight: 750; }
+.t-kopf span:last-child { text-align: right; }
+.soll { color: var(--soll); }
+.haben { color: var(--haben); }
+.t-spalten,.t-summen { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.t-spalten > div + div,.t-summen span + span { border-left: 2px solid #75988b; }
+.t-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2px 6px; min-height: 30px; border-bottom: 1px solid var(--line); padding: 2px 7px; font-size: .82rem; }
+.t-summen { border-top: 1px solid #75988b; font-size: .85rem; text-align: right; }
+.t-summen span { padding: 6px 7px; }
+.buchung { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: end; gap: 6px; margin-block: 9px; }
+.buchung-seite { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); gap: 5px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 9px; }
+.buchung-seite.soll { background: #edf7f0; border-color: #bdd9c8; }
+.buchung-seite.haben { background: #fcf0ef; border-color: #e4c4c4; }
+.buchung-seite > span { grid-column: 1/-1; font-weight: 750; }
+.buchung-seite strong { font-size: .88rem; line-height: 1.45; color: var(--blue); white-space: nowrap; }
+.vorgegeben .buchung-seite strong { color: var(--ink); }
+.buchung-seite strong:last-child { text-align: right; }
+.buchung .an { align-self: end; font-weight: 710; margin-bottom: 7px; }
+.solution .buchung .an { color: var(--blue); }
+.zuordnung { display: grid; gap: 3px; margin: 9px 0; }
+.zuordnung > div { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; align-items: center; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+.zuordnung dt { font-weight: 700; }
+.zuordnung dd { margin: 0; }
+.konto-liste { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px 8px; list-style: none; padding: 0; }
+.deck { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 54px; padding: 7px; border: 1px dashed #88a099; border-radius: 9px; background: #f5f8f2; }
+.piece { background: var(--sand); cursor: grab; }
+.piece[aria-pressed=true] { border-color: #1d4055; background: #1d4055; color: #fff; }
+.drop { border: 1px solid #95afa7; background: #fff; color: #1d4055; width: 100%; padding: 4px; font-size: .86rem; overflow-wrap: anywhere; }
+.drop.empty { border-style: dashed; color: #526561; }
+.drop[draggable=true] { cursor: grab; }
+.practice-t > div { min-height: 57px; padding: 5px; }
+.practice .buchung .an { margin-bottom: 16px; }
+.narrow { grid-column: 1/-1; font-weight: 750; font-size: .85rem; }
+@media (max-width:560px) {
+  main { padding-inline: 12px; }
+  .anlagenkarte { width:100%; min-width:0; table-layout:fixed; font-size:.73rem }
+  .anlagenkarte th,.anlagenkarte td { padding:4px 3px }
+  .anlagenkarte th { overflow-wrap:anywhere }
+  .anlagenkarte th:nth-child(2) { width:28% }
+  .anlagenkarte th:first-child { width:24% }
+  .anlagenkarte td:nth-child(3),.anlagenkarte td:nth-child(4) { text-align:center }
+  .buchung-seite { padding: 4px 3px 6px; gap:3px; }
+  .buchung-seite strong,.buchung-seite > span,.buchung-seite .drop { font-size: clamp(.62rem,2.6vw,.8rem); }
+  .buchung .an { font-size: .78rem; }
+  .practice-list > div { padding-inline: 2px; }
+}
+</style></head>
+<body><header class="mast"><a href="#">BwR · Aufgaben mit Selbstkontrolle</a></header>
+<main><noscript>Aktiviere JavaScript, um die Aufgaben zu öffnen.</noscript></main>
+<script>"use strict";const kontenplan = "https://fpickelmann.github.io/BwR-Abfragen/Kontenplan.pdf";
+const e = value => String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const p = (text, css = "") => `<p${css ? ' class="'+css+'"' : ''}>${e(text)}</p>`;
+const sequence = items => `<ol class="rechenweg">${items.map(item => "<li>"+e(item)+"</li>").join("")}</ol>`;
+function card(filled = false) {
+  const values = {2019:filled ? ["260,00 €","7.540,00 €"] : [],2020:["1.560,00 €","5.980,00 €"],2021:["1.560,00 €","4.420,00 €"]};
+  return `<div class="table-wrap"><table class="anlagenkarte"><caption>Auszug aus der Anlagenkarte</caption>
+    <thead><tr><th>Buchungsdatum</th><th>Vorgangstext / Wertminderung</th><th>Abschreibung</th><th>Restbuchwert</th></tr></thead><tbody>
+    ${[2019,2020,2021,2022,2023,2024].map(year => `<tr><td>31.12.${year}</td><td>AfA für ${year}</td>${
+      [0,1].map(i=>`<td class="${filled && year === 2019 ? "solution-value" : ""}">${e(values[year]?.[i] ?? "")}</td>`).join("")
+    }</tr>`).join("")}</tbody></table></div>`;
+}
+const edv = () => p("Es liegt dir folgender (leider noch nicht vollständig ausgefüllter und fehlerhaft formatierter) Auszug einer Anlagenkarte für eine EDV-Anlage vor (Kaufdatum 11.11.2019):") + card();
+const book = (debit, credit, value) => ({debit,credit,value});
+const bookings = (...items) => items.map(({debit,credit,value}) => `<div class="buchung" role="group" aria-label="Buchungssatz">
+  <div class="buchung-seite soll"><span>Soll</span><strong>${e(debit)}</strong><strong>${e(value)}</strong></div>
+  <span class="an">an</span><div class="buchung-seite haben"><span>Haben</span><strong>${e(credit)}</strong><strong>${e(value)}</strong></div></div>`).join("");
+function tAccount(konto, soll = [], haben = [], summe = "") {
+  const rows = side => Array.from({length:Math.max(soll.length,haben.length,2)}, (_, i) =>
+    `<div class="t-row${side[i]?.[2] ? " solution-value" : ""}"><span>${e(side[i]?.[0] ?? "")}</span><span>${e(side[i]?.[1] ?? "")}</span></div>`).join("");
+  return `<section class="t-konto" aria-label="T-Konto ${e(konto)}"><div class="t-kopf"><span class="soll">Soll</span><strong>${e(konto)}</strong><span class="haben">Haben</span></div>
+    <div class="t-spalten"><div>${rows(soll)}</div><div>${rows(haben)}</div></div>${
+    summe ? `<div class="t-summen solution-value"><span>${e(summe)}</span><span>${e(summe)}</span></div>` : ""}</section>`;
+}
+const tw = (...accounts) => `<div class="konten">${accounts.join("")}</div>`;
+const zyklus = () => p("Zur Erinnerung: Es gibt Bestandskonten (Aktiv- und Passivkonten) und Erfolgskonten (Aufwands- und Ertragskonten).");
+const liste101 = ["0870 BGA","4400 VE","6020 AWH","5000 UEFE","2400 FO","6820 KOM"];
+const ziel101 = ["8010 SBK","8010 SBK","8020 GUV","8020 GUV","8010 SBK","8020 GUV"];
+const art101 = ["Aktivkonto","Passivkonto","Aufwandskonto","Ertragskonto","Aktivkonto","Aufwandskonto"];
+const gwgVor = [["3. VE","4.000,00 €"],["7. KA","2.000,00 €"]];
+const fpVor = [["AB","37.000,00 €"],["4. VE","28.000,00 €"]];
+const post = (who,value) => [who,value,true];
+const edvBuchung = value => book("6520 ABSA","0860 BM",value);
+const fpBuchung = book("6520 ABSA","0840 FP","8.000,00 €");
+const gwgBuchung = value => book("6540 ABGWG","0890 GWG",value);
+const fpAngabe = () => p("Es liegen dir die Konten 0840 FP und 6520 ABSA vor.") +
+  `<div class="vorgegeben">${bookings(fpBuchung)}</div>` + tw(tAccount("0840 FP",fpVor),tAccount("6520 ABSA"));
+function ubBuchung(...rows) {
+  return {typ:"buchung",slots:rows.flatMap(({debit,credit,value},i) =>
+    [["Sollkonto",debit],["Sollbetrag",value],["Habenkonto",credit],["Habenbetrag",value]]
+      .map(([label,word])=>({label,word,gruppe:i})))};
+}
+function ubListe(typ, entries) {
+  return {typ, slots:entries.map(([label,word])=>({label,word}))};
+}
+const tasks = {
+  "99a": {
+    title:"Jahresabschreibung buchen", plan:true, situation:edv,
+    order:"Bilde den Buchungssatz für die Abschreibung am 31.12.2022.",
+    hints:["Lies die Angaben zur EDV-Anlage auf der Anlagenkarte.","Nutze den Abschreibungsbetrag eines vollen Jahres.","Unterscheide das Aufwandskonto vom Anlagenkonto."],
+    question:["Wähle das Sollkonto für die Abschreibung aus.",["0860 BM","6520 ABSA","8020 GUV"],1],
+    feedback:"Die Abschreibung ist Aufwand. Das Abschreibungskonto steht im Soll.",
+    solution:()=>p("Die Jahresabschreibung aus der Anlagenkarte beträgt 1.560,00 €. Sie gilt auch für das volle Nutzungsjahr 2022.")+bookings(edvBuchung("1.560,00 €")),
+    practice:ubBuchung(edvBuchung("1.560,00 €"))
+  },
+  "99b": {
+    title:"Erstes Nutzungsjahr abschreiben", plan:true, situation:edv,
+    order:"Gib den Buchungssatz für die Erfassung der Abschreibung am 31.12.2019 an.",
+    hints:["Prüfe das Kaufdatum der EDV-Anlage.","Zähle den Kaufmonat bei der zeitanteiligen Abschreibung mit.","Berechne zuerst den Abschreibungsbetrag für einen Monat."],
+    question:["Wähle die Zahl der Abschreibungsmonate für 2019 aus.",["1 Monat","3 Monate","2 Monate"],2],
+    feedback:"Bei Anschaffung im November zählen November und Dezember mit.",
+    solution:()=>sequence(["Jahresabschreibung aus der Anlagenkarte: 1.560,00 €.","Monatlicher Betrag: 1.560,00 € ÷ 12 = 130,00 €.","November und Dezember: 2 × 130,00 € = 260,00 €."])+bookings(edvBuchung("260,00 €")),
+    practice:ubListe("Rechenwerte", [["Abschreibung pro Jahr","1.560,00 €"],["Abschreibung pro Monat","130,00 €"],["Abschreibung im ersten Jahr","260,00 €"]])
+  },
+  "99c":{
+    title:"Letztes Nutzungsjahr abschreiben", plan:true, situation:edv,
+    order:"Bilde den Buchungssatz für die letztmalige Abschreibung am 31.12.2024, wenn die EDV-Anlage weiter genutzt werden soll.",
+    hints:["Ermittle, wie viele Monate im letzten Nutzungsjahr noch abzuschreiben sind.","Laut Angabe wird die EDV-Anlage weiter genutzt.","Berücksichtige den Erinnerungswert beim letzten Abschreibungsbetrag."],
+    question:["Wähle den Restbuchwert aus, der nach der letzten Abschreibung stehen bleibt.",["0,00 €","1.300,00 €","1,00 €"],2],
+    feedback:"Wegen der Weiternutzung bleibt 1,00 € Erinnerungswert stehen.",
+    solution:()=>sequence(["Nach den zwei Monaten 2019 und den vier vollen Jahren bleiben zehn Monate für 2024.","Vor der letzten Abschreibung: 10 × 130,00 € = 1.300,00 € Restbuchwert.","Abschreibung bei Weiternutzung: 1.300,00 € − 1,00 € Erinnerungswert = 1.299,00 €."])+bookings(edvBuchung("1.299,00 €")),
+    practice:ubBuchung(edvBuchung("1.299,00 €"))
+  },
+  "99d":{
+    title:"Anschaffungskosten ermitteln", situation:edv,
+    order:"Ermittle rechnerisch die Höhe der Anschaffungskosten.",
+    hints:["Überlege, von welcher gewöhnlichen Nutzungsdauer ausgegangen wurde.","Rechne vom Restbuchwert 2020 aus um eine Jahresabschreibung zurück.","Addiere zum Restbuchwert 2019 die Abschreibung für 2019."],
+    question:["Wähle den Restbuchwert am 31.12.2019 aus.",["5.980,00 €","7.540,00 €","7.800,00 €"],1],
+    feedback:"Der Restbuchwert Ende 2019 ergibt sich aus 5.980,00 € plus der Abschreibung für 2020.",
+    solution:()=>sequence(["Restbuchwert 2019: 5.980,00 € + 1.560,00 € = 7.540,00 €.","Anschaffungskosten: 7.540,00 € + 260,00 € = 7.800,00 €.","Nutzungsdauer: 7.800,00 € ÷ 1.560,00 € pro Jahr = 5 Jahre.","Zeitkontrolle: 2 Monate (2019), 4 volle Jahre und 10 Monate (2024)."])+card(true),
+    practice:ubListe("Rechenwerte", [["Restbuchwert Ende 2019","7.540,00 €"],["Anschaffungskosten","7.800,00 €"],["Nutzungsdauer","5 Jahre"]])
+  },
+  "100":{
+    title:"GWG-Abschreibung buchen", plan:true,
+    situation:()=>p("Für die geringwertigen Wirtschaftsgüter wird am 31.12. eine Abschreibung in Höhe von 3.200,00 € vorgenommen."),
+    order:"Bilde den Vorabschlussbuchungssatz.",
+    hints:["Den Abschreibungsbetrag kannst du direkt aus der Angabe entnehmen.","Bestimme das Aufwandskonto für Abschreibungen auf GWG.","Der Bestand auf dem aktiven GWG-Konto nimmt ab."],
+    question:["Wähle das Habenkonto aus.",["0890 GWG","6540 ABGWG","8020 GUV"],0],
+    feedback:"Der GWG-Bestand nimmt ab. Beim aktiven Bestandskonto 0890 GWG steht der Abgang im Haben.",
+    solution:()=>p("NIVO erfasst die Abschreibung als Aufwand im Soll und mindert den GWG-Bestand im Haben.")+bookings(gwgBuchung("3.200,00 €")),
+    practice:ubBuchung(gwgBuchung("3.200,00 €"))
+  },
+  "101":{
+    title:"Abschlusskonten bestimmen", plan:true,
+    situation:()=>zyklus()+`<ul class="konto-liste">${liste101.map((k,i)=>`<li>${"abcdef"[i]}) ${e(k)}</li>`).join("")}</ul>`,
+    order:"Gib an, über welches Konto jeweils der Abschluss erfolgt.",
+    hints:["Bestimme zuerst die Kontenart.","Aktive und passive Bestandskonten werden über das SBK abgeschlossen.","Aufwands- und Ertragskonten werden über die GUV abgeschlossen."],
+    question:["Wähle die Kontenart von 4400 VE aus.",["Aufwandskonto","Passives Bestandskonto","Aktives Bestandskonto"],1],
+    feedback:"Verbindlichkeiten gehören zu den passiven Bestandskonten.",
+    solution:()=>`<dl class="zuordnung">${liste101.map((k,i)=>`<div><dt>${"abcdef"[i]}) ${e(k)}</dt><dd>${e(ziel101[i])} · ${e(art101[i])}</dd></div>`).join("")}</dl>`,
+    practice:ubListe("Abschlusskonten", liste101.map((k,i)=>[`Abschluss von ${k}`,ziel101[i]]))
+  },
+  "102":{
+    title:"Verpackungsmaschine abschreiben", plan:true,
+    situation:()=>p("Eine Verpackungsmaschine wurde am 16.08. dieses Jahres für brutto 7.425,60 € gekauft. Die gewöhnliche Nutzungsdauer beträgt 13 Jahre."),
+    order:"Bilde den Buchungssatz am 31.12.20.. für die Abschreibung.",
+    hints:["Rechne den Bruttobetrag in den Nettobetrag um.","Teile die Anschaffungskosten durch die Nutzungsdauer und anschließend durch zwölf.","Zähle den Anschaffungsmonat August mit."],
+    question:["Wähle die Zahl der Abschreibungsmonate im Anschaffungsjahr aus.",["5 Monate","4 Monate","6 Monate"],0],
+    feedback:"August bis Dezember ergeben fünf Monate.",
+    solution:()=>sequence(["Anschaffungskosten netto: 7.425,60 € ÷ 1,19 = 6.240,00 €.","Jährliche Abschreibung: 6.240,00 € ÷ 13 = 480,00 €.","Monatliche Abschreibung: 480,00 € ÷ 12 = 40,00 €.","August bis Dezember: 5 × 40,00 € = 200,00 €."])+bookings(book("6520 ABSA","0700 MA","200,00 €")),
+    practice:ubListe("Rechenwerte", [["Anschaffungskosten netto","6.240,00 €"],["Jährlicher Betrag","480,00 €"],["Monatlicher Betrag","40,00 €"],["Betrag im Anschaffungsjahr","200,00 €"]])
+  },
+  "103":{
+    title:"GWG-Konten abschließen", plan:true,
+    situation:()=>p("Dir liegen folgende T-Konten vor.")+tw(tAccount("0890 GWG",gwgVor),tAccount("6540 ABGWG")),
+    order:"Schließe beide Konten ab, indem du sämtliche Eintragungen in den T-Konten vornimmst und die (Vor-)Abschlussbuchungssätze angibst.",
+    hints:["Addiere die Zugänge im Soll des GWG-Kontos.","Buche die vollständige Abschreibung auf dem GWG-Konto und dem Abschreibungskonto.","Bestimme die Kontenart von 6540 ABGWG und das passende Abschlusskonto."],
+    question:["Wähle die Summe der GWG-Zugänge im Soll von 0890 GWG aus.",["2.000,00 €","4.000,00 €","6.000,00 €"],2],
+    feedback:"Im Soll stehen zwei Zugänge. Beide Anschaffungsbeträge werden addiert.",
+    solution:()=>p("4.000,00 € + 2.000,00 € = 6.000,00 € Abschreibung. Das GWG-Konto ist damit ausgeglichen.")+
+      tw(tAccount("0890 GWG",gwgVor,[post("ABGWG","6.000,00 €")],"6.000,00 €"),tAccount("6540 ABGWG",[post("GWG","6.000,00 €")],[post("GUV","6.000,00 €")],"6.000,00 €"))+
+      bookings(gwgBuchung("6.000,00 €"),book("8020 GUV","6540 ABGWG","6.000,00 €")),
+    practice:{typ:"t",slots:[
+      {label:"Haben",word:"ABGWG · 6.000,00 €",gruppe:"0890 GWG"},
+      {label:"Soll",word:"GWG · 6.000,00 €",gruppe:"6540 ABGWG"},{label:"Haben",word:"GUV · 6.000,00 €",gruppe:"6540 ABGWG"}
+    ]}
+  },
+  "104a":{
+    title:"Abschreibung in T-Konten eintragen", plan:true, situation:fpAngabe,
+    order:"Trage die vorbereitende Abschlussbuchung in die T-Konten ein.",
+    hints:["Lies den vorgegebenen Buchungssatz.","Im Buchungssatz steht das Sollkonto vor dem Wort „an“.","Trage im T-Konto jeweils das Gegenkonto mit dem Betrag ein."],
+    question:["Wähle die Kontoseite aus, auf der die Abschreibung im Konto 0840 FP steht.",["Soll","Haben","Auf beiden Seiten"],1],
+    feedback:"Die Abschreibung mindert das aktive Bestandskonto 0840 FP. Ein Abgang steht im Haben.",
+    solution:()=>p("Die Abschreibung wird im Soll von 6520 ABSA und im Haben von 0840 FP eingetragen.")+
+      tw(tAccount("0840 FP",fpVor,[post("ABSA","8.000,00 €")]),tAccount("6520 ABSA",[post("FP","8.000,00 €")])),
+    practice:{typ:"t",slots:[
+      {label:"Haben",word:"ABSA · 8.000,00 €",gruppe:"0840 FP"},
+      {label:"Soll",word:"FP · 8.000,00 €",gruppe:"6520 ABSA"}
+    ]}
+  },
+  "104b":{
+    title:"Fuhrpark und Abschreibungskonto abschließen", plan:true, situation:fpAngabe,
+    order:"Schließe beide Konten ab und gib die zugehörigen Abschlussbuchungssätze an.",
+    hints:["Ermittle den Buchwert des Fuhrparks nach der Abschreibung.","Bestimme die Kontenart des Fuhrparkkontos und das passende Abschlusskonto.","Schließe das Abschreibungskonto als Aufwandskonto ab."],
+    question:["Wähle das Abschlusskonto für 0840 FP aus.",["8020 GUV","8010 SBK","6520 ABSA"],1],
+    feedback:"Der Fuhrpark ist ein aktives Bestandskonto und wird über das Schlussbilanzkonto abgeschlossen.",
+    solution:()=>p("Restbuchwert Fuhrpark: 37.000,00 € + 28.000,00 € − 8.000,00 € = 57.000,00 €.")+
+      tw(tAccount("0840 FP",fpVor,[post("ABSA","8.000,00 €"),post("SBK","57.000,00 €")],"65.000,00 €"),tAccount("6520 ABSA",[post("FP","8.000,00 €")],[post("GUV","8.000,00 €")],"8.000,00 €"))+
+      bookings(book("8020 GUV","6520 ABSA","8.000,00 €"),book("8010 SBK","0840 FP","57.000,00 €")),
+    practice:ubBuchung(book("8020 GUV","6520 ABSA","8.000,00 €"),book("8010 SBK","0840 FP","57.000,00 €"))
+  }
+};
+const groups = [
+  ["99","Abschreibung einer EDV-Anlage",["99a","99b","99c","99d"]],
+  ["100","Abschreibung von GWG",["100"]],
+  ["101","Abschlusskonten",["101"]],
+  ["102","Abschreibung einer Verpackungsmaschine",["102"]],
+  ["103","Abschluss der GWG-Konten",["103"]],
+  ["104","Fuhrpark und Abschreibungskonto",["104a","104b"]]
+];
+
+const main = document.querySelector("main");
+const states = Object.fromEntries(Object.keys(tasks).map(id => [id, {
+  stage:"work", answer:null, unlocked:false, hints:new Set(), placements:[], selected:null, feedback:"", quizFeedback:""
+}]));
+let id;
+
+function shuffle(values) {
+  const copy = [...values];
+  for (let i=copy.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]] = [copy[j],copy[i]];
+  }
+  return copy;
+}
+for (const [key,state] of Object.entries(states)) {
+  state.deck = shuffle(tasks[key].practice.slots.map((_,i)=>i));
+  state.placements = tasks[key].practice.slots.map(()=>null);
+}
+
+const button = (text, act, style = "") => `<button type="button" class="${style}" data-action="${act}">${e(text)}</button>`;
+function overview() {
+  const done = Object.values(states).filter(s=>s.unlocked).length;
+  return `<h1 tabindex="-1">Buchung der Abschreibung</h1>
+    <p class="intro">Vergleiche deine Ergebnisse zu den Aufgaben 99–104. Wähle eine Aufgabe aus.</p>
+    <p class="progress">${done} von 10 Teilaufgaben zur Selbstkontrolle geöffnet</p>
+    <div class="overview">${groups.map(([num,title,ids])=>`<section class="task-card">
+      <h2><span class="badge">${num}</span>${e(title)}</h2>
+      <ul>${ids.map(k=>`<li><a href="#${k}"><strong>${ids.length>1 ? k+" · " : ""}${e(tasks[k].title)}</strong><span>${states[k].unlocked ? "✓ Freigegeben" : "Öffnen →"}</span></a></li>`).join("")}</ul>
+    </section>`).join("")}</div>`;
+}
+
+function situation(t,s) {
+  return `<section class="panel context"><h2>Angabe</h2>${t.situation()}<p class="auftrag">${e(t.order)}</p>
+    ${t.plan ? `<a class="button secondary" href="${kontenplan}" target="_blank" rel="noopener noreferrer">Kontenplan öffnen (PDF)</a>` : ""}${s.stage === "work" ? "" : `<div class="actions">${button("Zurück zu den Tipps","work")}</div>`}</section>`;
+}
+function tips(t,s) {
+  return `<section class="panel"><h2 id="stage-title" tabindex="-1">Tipps</h2><p class="intro small">Öffne bei Bedarf einen Tipp. Vergleiche anschließend deine Lösung.</p>
+    ${t.hints.map((hint,i)=>`<details data-hint="${i}"${s.hints.has(i)?" open":""}><summary>Tipp ${i+1}</summary>${p(hint)}</details>`).join("")}
+    <div class="actions">${button("Weiter","quiz","primary")}</div></section>`;
+}
+function quiz(t,s) {
+  const [prompt,options] = t.question;
+  return `<section class="panel"><h2 id="stage-title" tabindex="-1">Kontrollfrage</h2><p class="intro">${e(prompt)}</p>
+    <form id="quiz"><fieldset aria-label="${e(prompt)}"><div class="choices">${options.map((v,i)=>`<label class="choice"><input name="quiz" type="radio" value="${i}"${s.answer===i?" checked":""}><span>${e(v)}</span></label>`).join("")}</div></fieldset>
+    <p id="quiz-feedback" class="feedback" aria-live="polite">${e(s.quizFeedback)}</p>
+    <div class="actions"><button type="submit" class="primary">Überprüfen</button></div></form></section>`;
+}
+function released(t) {
+  return `<section class="panel"><h2 id="stage-title" tabindex="-1">Selbstkontrolle freigegeben</h2>
+    <p class="correct">✓ ${e(t.feedback)}</p>
+    <div class="actions">${button("Musterlösung ansehen","solution","primary")}${button(t.practice.typ==="buchung" ? "Buchungssatz zusammensetzen" : "Interaktiv zuordnen","practice")}</div>
+    </section>`;
+}
+const target = (t,s,i,compact=false) => {
+  const assigned = s.placements[i];
+  const text = assigned === null ? (compact ? "Ablegen" : "Hier ablegen") : t.practice.slots[assigned].word;
+  return `<button type="button" data-slot="${i}" class="drop${assigned===null?" empty":""}" data-action="place"
+    ${assigned===null?"":'draggable="true"'} aria-label="${e(t.practice.slots[i].label + ": " + text)}">${e(text)}</button>`;
+};
+function practiceTargets(t,s) {
+  const {typ,slots} = t.practice;
+  if (typ === "buchung") {
+    return Array.from({length:slots.length/4},(_,r)=>{
+      const group = r*4;
+      const left = [group,group+1].map(i=>target(t,s,i,true)).join("");
+      const right = [group+2,group+3].map(i=>target(t,s,i,true)).join("");
+      return `<div class="buchung${slots.length>4 ? " stacked-booking" : ""}">${slots.length>4?`<span class="narrow">Buchungssatz ${r+1}</span>`:""}<div class="buchung-seite soll"><span>Soll</span>${left}</div><span class="an">an</span><div class="buchung-seite haben"><span>Haben</span>${right}</div></div>`;
+    }).join("");
+  }
+  if (typ === "t") {
+    return `<div class="konten">${[...new Set(slots.map(x=>x.gruppe))].map(group=>`<section class="t-konto">
+      <div class="t-kopf"><span class="soll">Soll</span><strong>${e(group)}</strong><span class="haben">Haben</span></div>
+      <div class="t-spalten practice-t">${["Soll","Haben"].map(side=>`<div>${slots.map((slot,i)=>slot.gruppe===group && slot.label===side?target(t,s,i,true):"").join("")}</div>`).join("")}</div>
+      </section>`).join("")}</div>`;
+  }
+  return `<dl class="zuordnung practice-list">${slots.map((slot,i)=>`<div><dt>${e(slot.label)}</dt><dd>${target(t,s,i)}</dd></div>`).join("")}</dl>`;
+}
+function practice(t,s) {
+  const slots = t.practice.slots;
+  const deck = s.deck
+    .filter(card=>!s.placements.includes(card))
+    .map(card=>`<button type="button" class="piece" data-action="select" data-card="${card}" draggable="true"
+      aria-pressed="${s.selected===card}">${e(slots[card].word)}</button>`).join("");
+  return `<section class="panel practice"><h2 id="stage-title" tabindex="-1">${t.practice.typ==="buchung" ? "Buchungssatz zusammensetzen" : "Interaktiv zuordnen"}</h2>
+    <p class="intro small">Ziehe eine Karte auf ein Feld. Du kannst auch zuerst die Karte und danach das Feld antippen oder per Tastatur auswählen.</p>
+    <div class="deck" aria-label="Verfügbare Karten" data-return>${deck || "<span>Alle Karten sind eingesetzt.</span>"}</div>
+    ${practiceTargets(t,s)}
+    <p class="feedback" role="status">${e(s.feedback)}</p>
+    <div class="actions">${button("Zuordnung prüfen","validate","primary")}${button("Zuordnung zurücksetzen","reset")}${button("Musterlösung ansehen","solution")}</div></section>`;
+}
+function solution(t) {
+  return `<section class="panel solution"><h2 id="stage-title" tabindex="-1">Musterlösung</h2>
+    ${t.solution()}
+    <div class="actions">${button("Interaktiv zuordnen","practice")}<a class="button secondary" href="#">Zur Aufgabenübersicht</a></div>
+    </section>`;
+}
+function render(focus = "", preserveScroll = false) {
+  const y = window.scrollY;
+  if (!id) {
+    document.title = "Buchung der Abschreibung · BwR-Selbstkontrolle";
+    main.innerHTML = overview();
+  } else {
+    const t = tasks[id], s = states[id];
+    document.title = `Aufgabe ${id} · BwR-Selbstkontrolle`;
+    const content = {
+      work:()=>tips(t,s),quiz:()=>quiz(t,s),released:()=>released(t),
+      practice:()=>practice(t,s),solution:()=>solution(t)
+    }[s.stage]();
+    main.innerHTML = `<nav aria-label="Aufgabennavigation"><a href="#">← Alle Aufgaben</a></nav>
+      <p class="eyebrow">Aufgabe ${id}</p><h1 tabindex="-1">${e(t.title)}</h1>${situation(t,s)}${content}`;
+  }
+  if (preserveScroll) window.scrollTo(0,y);
+  const el = focus ? main.querySelector(focus) : null;
+  el?.focus({preventScroll:preserveScroll});
+}
+function route() {
+  const key = location.hash.slice(1);
+  id = Object.hasOwn(tasks,key) ? key : "";
+  window.scrollTo(0,0);
+  render("h1");
+}
+function refreshFocus(selector) {
+  render(selector,true);
+}
+
+function place(card,slot) {
+  const s = states[id], len = tasks[id].practice.slots.length;
+  if (!Number.isInteger(card) || card<0 || card>=len || !Number.isInteger(slot) || slot<0 || slot>=len) return;
+  const previous = s.placements.indexOf(card);
+  if (previous >= 0) s.placements[previous] = s.placements[slot];
+  s.placements[slot] = card;
+  s.selected = null;
+  s.feedback = "";
+}
+
+main.addEventListener("toggle", event => {
+  const hint = event.target;
+  if (!id || !hint.hasAttribute("data-hint") || !hint.isConnected) return;
+  const hints = states[id].hints, n = Number(hint.dataset.hint);
+  if (hint.open) hints.add(n); else hints.delete(n);
+},true);
+main.addEventListener("change", event => {
+  if (id && event.target.name === "quiz") states[id].answer = Number(event.target.value);
+});
+main.addEventListener("submit", event => {
+  if (event.target.id !== "quiz" || !id) return;
+  event.preventDefault();
+  const t = tasks[id], s = states[id];
+  const feedback = main.querySelector("#quiz-feedback");
+  if (s.answer === null) {
+    s.quizFeedback = "Wähle zuerst eine Antwort aus.";
+  } else if (s.answer !== t.question[2]) {
+    s.quizFeedback = "Das passt noch nicht. Lies die Angabe oder die Tipps und versuche es noch einmal.";
+  } else {
+    s.quizFeedback = "";
+    s.unlocked = true;
+    s.stage = "released";
+    render("#stage-title");
+    return;
+  }
+  feedback.textContent = s.quizFeedback;
+});
+main.addEventListener("click", event => {
+  const control = event.target.closest("[data-action]");
+  if (!id || !control) return;
+  const t = tasks[id], s = states[id];
+  const {action,card,slot} = control.dataset;
+  if (["work","quiz","solution","practice"].includes(action)) {
+    if (["solution","practice"].includes(action) && !s.unlocked) return;
+    s.stage = action === "quiz" && s.unlocked ? "released" : action;
+    render("#stage-title");
+    return;
+  }
+  if (s.stage !== "practice") return;
+  if (action === "select") {
+    const n = Number(card);
+    s.selected = s.selected === n ? null : n;
+    refreshFocus('[data-card="'+card+'"]');
+  } else if (action === "place") {
+    const n = Number(slot);
+    if (s.selected !== null) place(s.selected,n);
+    else if (s.placements[n] !== null) {
+      s.selected = s.placements[n];
+      s.placements[n] = null;
+    } else {
+      s.feedback = "Wähle zuerst eine Karte aus.";
+    }
+    refreshFocus('[data-slot="'+slot+'"]');
+  } else if (action === "reset") {
+    s.placements.fill(null);
+    s.selected = null;
+    s.feedback = "Die Zuordnung wurde zurückgesetzt.";
+    refreshFocus('[data-action="reset"]');
+  } else if (action === "validate") {
+    if (s.placements.some(x=>x === null)) {
+      s.feedback = "Fülle zuerst alle Felder aus.";
+    } else if (s.placements.every((card,i)=>t.practice.slots[card].word===t.practice.slots[i].word)) {
+      s.feedback = "";
+      s.stage = "solution";
+      render("#stage-title");
+      return;
+    } else {
+      s.feedback = "Mindestens eine Karte sitzt noch nicht richtig. Prüfe deine Zuordnung.";
+    }
+    refreshFocus('[data-action="validate"]');
+  }
+});
+let dragged = null;
+main.addEventListener("dragstart", event => {
+  if (!id || states[id].stage !== "practice") return;
+  const control = event.target.closest("[data-card],[data-slot]");
+  if (!control) return;
+  const s = states[id];
+  const card = control.dataset.card !== undefined ? Number(control.dataset.card) : s.placements[Number(control.dataset.slot)];
+  if (card == null) return;
+  dragged = {id,card};
+  event.dataTransfer.setData("text/plain","");
+  event.dataTransfer.effectAllowed = "move";
+});
+main.addEventListener("dragover", event => {
+  if (dragged?.id === id && event.target.closest("[data-slot],[data-return]")) event.preventDefault();
+});
+main.addEventListener("drop", event => {
+  if (dragged?.id !== id) return;
+  const slot = event.target.closest("[data-slot]");
+  const deck = event.target.closest("[data-return]");
+  if (!slot && !deck) return;
+  event.preventDefault();
+  if (slot) place(dragged.card,Number(slot.dataset.slot));
+  else {
+    const s = states[id], n = s.placements.indexOf(dragged.card);
+    if (n>=0) s.placements[n] = null;
+    s.selected = null;
+    s.feedback = "";
+  }
+  dragged = null;
+  refreshFocus(slot ? '[data-slot="'+slot.dataset.slot+'"]' : ".piece");
+});
+main.addEventListener("dragend",()=>{dragged=null;});
+window.addEventListener("hashchange",route);
+route();
+</script></body></html>
