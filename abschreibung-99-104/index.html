@@ -35,8 +35,15 @@ nav a { color: var(--accent); font-weight: 720; text-underline-offset: .15em; }
 .overview-heading h1:focus { outline:none; }
 .overview-heading .intro { margin-block:8px 11px }
 .overview-otter { display:block; width:100%; height:auto; max-height:135px; object-fit:contain; object-position:right center; }
-.overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:13px; padding:0; margin:21px 0 0; list-style:none; }
-.overview > li { min-width:0; }
+.overview { display:grid; gap:13px; margin:21px 0 0; }
+.task-group,.task-row > li { min-width:0; }
+.task-row { display:grid; gap:13px; margin:0; padding:0; list-style:none; }
+.task-row.tiles-4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.task-row.tiles-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.row-hint { display:none; }
+.tiles-1 .task-tile { grid-template-columns:clamp(112px,20%,172px) minmax(0,1fr); grid-template-rows:1fr; }
+.tiles-1 .tile-body { align-content:center; }
+.tiles-1 .tile-type { min-height:74px; }
 .task-tile { display:grid; grid-template-rows:auto 1fr; height:100%; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; color:var(--ink); text-decoration:none; box-shadow:0 2px 6px #18342d0a; }
 .task-tile.buchen { --tile-tint:#faead7; --tile-color:#7b3e1a; --tile-icon:#a55224; }
 .task-tile.rechnen { --tile-tint:#f8e6ed; --tile-color:#793652; --tile-icon:#a34670; }
@@ -127,10 +134,15 @@ td:nth-child(n+3) { text-align: right; white-space: nowrap; }
 .practice-t > div { min-height: 57px; padding: 5px; }
 .practice .buchung .an { margin-bottom: 16px; }
 .narrow { grid-column: 1/-1; font-weight: 750; font-size: .85rem; }
+@media (max-width:740px) {
+  .row-hint { display:block; font-size:.78rem; color:#435951; margin:0 0 4px; }
+  .task-row.tiles-4 { grid-template-columns:repeat(4,minmax(157px,1fr)); overflow-x:auto; padding:4px; margin:-4px; scroll-snap-type:x proximity; }
+  .task-row.tiles-4 > li { scroll-snap-align:start; }
+}
 @media (max-width:560px) {
   main { padding-inline: 12px; }
   .overview-heading { min-height:115px; }
-  .overview { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .overview,.task-row { gap:9px; }
   .tile-body { padding-inline:8px; }
   .tile-body strong { font-size:.87rem; }
   .anlagenkarte { width:100%; min-width:0; table-layout:fixed; font-size:.73rem }
@@ -348,13 +360,18 @@ function overview() {
       <p class="intro">Vergleiche deine Ergebnisse zu den Aufgaben 99–104.</p>
       <p class="progress">${done} von ${keys.length} Aufgabenteilen zur Selbstkontrolle geöffnet</p>
     </div><img class="overview-otter" alt="" src="${mascotImage}" width="144" height="135"></section>
-    <ul class="overview" aria-label="Aufgaben">${keys.map(k=>{
-      const key = tileTypeFor[k], type = tileTypes[key];
-      return `<li><a class="task-tile ${key}" href="#${k}"><span class="tile-type">
-        <span class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${type.icon}</svg></span>
-        <span>${type.label}</span></span><span class="tile-body"><span class="tile-number">Aufgabe ${k}</span>
-        <strong>${e(tasks[k].title.replace("Verpackungsmaschine","Verpackungs\u00admaschine"))}</strong>${states[k].unlocked?'<span class="tile-status">✓ Freigegeben</span>':''}</span></a></li>`;
-    }).join("")}</ul>`;
+    <div class="overview" aria-label="Aufgaben">${groups.map(([num,title,items])=>`
+      <section class="task-group" aria-label="Aufgabe ${num}: ${e(title)}">
+        ${items.length===4?'<p class="row-hint">Seitlich wischen für 99a bis 99d</p>':''}
+        <ul class="task-row tiles-${items.length}">${items.map(taskTile).join("")}</ul>
+      </section>`).join("")}</div>`;
+}
+function taskTile(k) {
+  const key = tileTypeFor[k], type = tileTypes[key];
+  return `<li><a class="task-tile ${key}" href="#${k}"><span class="tile-type">
+    <span class="tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${type.icon}</svg></span>
+    <span>${type.label}</span></span><span class="tile-body"><span class="tile-number">Aufgabe ${k}</span>
+    <strong>${e(tasks[k].title.replace("Verpackungsmaschine","Verpackungs\u00admaschine"))}</strong>${states[k].unlocked?'<span class="tile-status">✓ Freigegeben</span>':''}</span></a></li>`;
 }
 
 function situation(t,s) {
