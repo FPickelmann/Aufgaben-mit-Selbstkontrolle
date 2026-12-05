@@ -135,6 +135,15 @@ function overview(invalid) {
     element("h1", "Buchaufgaben zur Selbstkontrolle"),
     element("p", "Wähle einen Fall oder Beleg aus. Jede Aufgabenseite hat drei Hinweise und eine aufklappbare Lösung.", "intro"));
   if (invalid) app.append(element("p", "Dieser Aufgabenlink ist ungültig. Wähle eine Aufgabe aus der Übersicht.", "solutions-note"));
+  const materials = element("section", null, "panel group");
+  materials.append(element("h2", "Schulaufgabenvorbereitung der 9b"));
+  const downloads = element("ul");
+  const downloadItem = element("li");
+  const downloadLink = link("Arbeitsblätter und Lösungen (PDF)", "./9b-schulaufgabe/");
+  downloadItem.append(downloadLink);
+  downloads.append(downloadItem);
+  materials.append(downloads);
+  app.append(materials);
   for (const [id, title] of Object.entries(groups)) {
     const section = element("section", null, "panel group");
     section.append(element("h2", "3/" + id + " · " + title));
